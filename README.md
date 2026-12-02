@@ -40,9 +40,12 @@ uv run play Mjlab-Sway-Flat-MicroDuck-HD1910 --checkpoint-file logs/sway/<时间
 uv run scripts/export.py Mjlab-Sway-Flat-MicroDuck-HD1910 --checkpoint-file ...
 ```
 
-部署到真机（纯命令行）：把导出的 `.onnx` 传到机器人持久目录，`sudo robotctl policy load walk <onnx路径>`，
-再 `robotctl robot init` / `enable` 驱动。完整步骤与安全注意事项见
-[新手复现指南](新手复现指南_训练并部署一个新动作.md) 第 8 节。
+部署到真机（纯命令行，走自建无白名单 robotd）：脚本和**编译好的 robotd** 都在 [`deploy/`](deploy/)。
+1. 一次性把自建 robotd 移植到鸭子：`cd deploy && ./install_robotd.sh`（无需自己编译，仓库自带二进制）。
+2. 把 `.onnx` 传到鸭子，`./run.sh load <onnx>` 装进 walk 槽，`./run.sh fwd`（走路）或 `./run.sh sway 4 16`（周期动作）驱动。
+
+完整三段式流程（本地训练调试 → 移植 robotd → 运行 ONNX）见
+[新手复现指南](新手复现指南_训练并部署一个新动作.md) 第 8 节，部署细节见 [`deploy/README.md`](deploy/README.md)。
 
 ## 工程结构
 
