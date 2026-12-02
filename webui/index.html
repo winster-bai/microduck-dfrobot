@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroDuck 控制台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="layout">
+  <nav id="sidebar">
+    <div class="brand">🦆 MicroDuck</div>
+    <a href="#/overview" data-page="overview" class="nav-item">总览</a>
+    <a href="#/servo"    data-page="servo"    class="nav-item">舵机校准</a>
+    <a href="#/imu"      data-page="imu"      class="nav-item">IMU 校准</a>
+    <a href="#/models"   data-page="models"   class="nav-item">模型加载</a>
+    <a href="#/motion"   data-page="motion"   class="nav-item">运动控制</a>
+    <a href="#/logs"     data-page="logs"     class="nav-item">日志记录</a>
+    <div class="nav-foot"><span id="conn">连接中…</span></div>
+  </nav>
+
+  <main id="content">
+    <!-- 总览 -->
+    <section id="page-overview" class="page">
+      <h1>总览</h1>
+      <p class="sub">实时状态，每 2 秒刷新</p>
+      <div class="grid">
+        <div class="stat"><div class="k">健康</div><div class="v" id="s-health">—</div></div>
+        <div class="stat"><div class="k">电池</div><div class="v" id="s-batt">—</div></div>
+        <div class="stat"><div class="k">主板温度</div><div class="v" id="s-cpu">—</div></div>
+        <div class="stat"><div class="k">电机温度</div><div class="v" id="s-temp">—</div></div>
+        <div class="stat"><div class="k">控制频率</div><div class="v" id="s-hz">—</div></div>
+        <div class="stat"><div class="k">总线</div><div class="v" id="s-bus">—</div></div>
+        <div class="stat"><div class="k">IMU</div><div class="v" id="s-imu">—</div></div>
+        <div class="stat"><div class="k">姿态</div><div class="v" id="s-posture">—</div></div>
+        <div class="stat"><div class="k">正在运行</div><div class="v" id="s-driving">—</div></div>
+      </div>
+    </section>
+
+    <!-- 舵机校准 TODO -->
+    <section id="page-servo" class="page">
+      <h1>舵机校准</h1>
+      <div class="todo">🚧 TODO：舵机中位校准功能待实现。<br>
+        目前请用 replica 原版 Studio 完成首次校准（回滚 robotd.bak 后在原 Studio 操作）。</div>
+    </section>
+
+    <!-- IMU 校准 TODO -->
+    <section id="page-imu" class="page">
+      <h1>IMU 校准</h1>
+      <div class="todo">🚧 TODO：IMU 挂载校准功能待实现。<br>
+        目前请用 replica 原版 Studio 完成。</div>
+    </section>
+
+    <!-- 模型加载 -->
+    <section id="page-models" class="page">
+      <h1>模型加载</h1>
+      <p class="sub">上传自训 ONNX，分配用途后即可在“运动控制”里运行。不涉及底层槽位。</p>
+
+      <div class="card">
+        <h2>上传模型</h2>
+        <p class="hint">选择训练导出的 <code>.onnx</code>（obs[1,61]→actions[1,14]）。上传后保存在机器人持久目录。</p>
+        <div class="row">
+          <input type="file" id="upload-file" accept=".onnx">
+          <input type="text" id="upload-name" placeholder="显示名称（如 sway）">
+          <button class="b-primary" id="btn-upload">上传</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>已安装模型</h2>
+        <table class="tbl"><thead><tr><th>名称</th><th>用途</th><th>操作</th></tr></thead>
+          <tbody id="models-body"><tr><td colspan="3" class="dim">读取中…</td></tr></tbody>
+        </table>
+        <p class="hint">用途：<b>走路</b>=平移/转向时驱动；<b>自定义动作</b>=在运动控制页下拉选择后运行。</p>
+      </div>
+    </section>
+
+    <!-- 运动控制 -->
+    <section id="page-motion" class="page">
+      <h1>运动控制</h1>
+      <div class="warn-box">⚠ 上力前请确保机器人垫稳/吊起、手守电源。</div>
+
+      <div class="card">
+        <h2>准备</h2>
+        <div class="btns">
+          <button class="b-primary" id="btn-init">① 站立</button>
+          <button class="b-go"      id="btn-enable">② 进入 enable</button>
+          <button class="b-stop"    id="btn-off">退出 enable</button>
+          <button class="b-danger"  id="btn-relax">卸力</button>
+          <span class="pill" id="enable-state">未 enable</span>
+        </div>
+      </div>
+
+      <div class="card" id="pad-card">
+        <h2>虚拟手柄<span class="hint" style="margin-left:10px">需先进入 enable</span></h2>
+        <div id="gamepad">
+          <div class="pad-left">
+            <div class="stick-label">左摇杆：前后左右平移</div>
+            <div class="stick" id="stick-l"><div class="knob" id="knob-l"></div></div>
+          </div>
+          <div class="pad-mid">
+            <div class="dpad">
+              <button class="dbtn" data-btn="north">Y</button>
+              <div class="drow">
+                <button class="dbtn" data-btn="west">X</button>
+                <button class="dbtn" data-btn="east">B</button>
+              </div>
+              <button class="dbtn" data-btn="south">A</button>
+            </div>
+            <div class="shoulder">
+              <button class="dbtn" data-btn="lb">LB</button>
+              <button class="dbtn" data-btn="rb">RB</button>
+            </div>
+          </div>
+          <div class="pad-right">
+            <div class="stick-label">右摇杆：左右转</div>
+            <div class="stick" id="stick-r"><div class="knob" id="knob-r"></div></div>
+          </div>
+        </div>
+        <p class="hint">左摇杆上下=前后、左右=横移；右摇杆左右=转向。其他按钮暂未绑定功能。</p>
+      </div>
+
+      <div class="card" id="custom-card">
+        <h2>Custom Function<span class="hint" style="margin-left:10px">需先进入 enable</span></h2>
+        <div class="row">
+          <select id="custom-select"><option value="">选择自定义模型…</option></select>
+          <button class="b-go" id="btn-custom-run">运行</button>
+          <button class="b-stop" id="btn-custom-stop">停止</button>
+          <span class="pill" id="custom-state">未运行</span>
+        </div>
+        <p class="hint">运行会把所选模型装入运行并发送其驱动信号（如 sway 的摇摆相位）。</p>
+      </div>
+    </section>
+
+    <!-- 日志 -->
+    <section id="page-logs" class="page">
+      <h1>日志记录</h1>
+      <div id="log"></div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
